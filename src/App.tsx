@@ -922,7 +922,7 @@ export default function App() {
     <div style={styles.page}>
       <div style={styles.header}>
         <div>
-          <div style={styles.h1}>Fitness Mini App</div>
+          <div style={styles.h1}>Fitness Mini App v2</div>
           <div style={styles.sub}>
             Статус:{" "}
             <b style={{ color: authStatus === "ok" ? stylesVars.ok : stylesVars.danger }}>{statusLine}</b>
