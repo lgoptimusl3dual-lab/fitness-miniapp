@@ -1,0 +1,36 @@
+import { useEffect, useState } from "react";
+
+export default function App() {
+  const [info, setInfo] = useState<any>(null);
+
+  useEffect(() => {
+    const w: any = window;
+    const tg = w.Telegram?.WebApp;
+
+    const data = {
+      hasTelegram: !!w.Telegram,
+      hasWebApp: !!tg,
+      initDataLength: tg?.initData ? tg.initData.length : 0,
+      initDataPreview: tg?.initData ? tg.initData.slice(0, 80) + "..." : null,
+      initDataUnsafe: tg?.initDataUnsafe ?? null,
+      platform: tg?.platform ?? null,
+      version: tg?.version ?? null,
+    };
+
+    try {
+      tg?.ready();
+      tg?.expand();
+    } catch {}
+
+    setInfo(data);
+  }, []);
+
+  return (
+    <div style={{ padding: 16, fontFamily: "system-ui" }}>
+      <h2>Fitness Mini App</h2>
+      <pre style={{ whiteSpace: "pre-wrap" }}>
+        {JSON.stringify(info, null, 2)}
+      </pre>
+    </div>
+  );
+}
