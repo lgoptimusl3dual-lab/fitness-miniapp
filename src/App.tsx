@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
+/* ============================
+   TYPES
+============================ */
+
 type TgUser = {
   id: number;
   username?: string;
@@ -60,7 +64,7 @@ type Template = {
   createdAt: number;
 };
 
-// ✅ NEW: Lessons / Books types
+// Lessons / Books types
 type LessonEntry = {
   id: string;
   user_id: number;
@@ -99,6 +103,10 @@ type ReadingLog = {
 type TabKey = "workout" | "history" | "templates" | "stats" | "lessons" | "books" | "settings";
 
 const BACKEND_URL = (import.meta as any).env?.VITE_BACKEND_URL as string | undefined;
+
+/* ============================
+   UTILS
+============================ */
 
 function uid(prefix = "id") {
   return `${prefix}_${Math.random().toString(16).slice(2)}_${Date.now().toString(16)}`;
@@ -162,6 +170,78 @@ function prettyDate(iso: string) {
   }
 }
 
+/* ============================
+   NEON GYM THEME
+============================ */
+
+const NEON_GYM_CSS = `
+  :root{
+    color-scheme: dark;
+  }
+
+  *{ -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  button, input, textarea {
+    font-family: inherit;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: rgba(255,255,255,0.45);
+  }
+
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: rgba(0,255,209,.55) !important;
+    box-shadow: 0 0 0 4px rgba(0,255,209,.15), 0 0 28px rgba(0,255,209,.14);
+  }
+
+  button {
+    transition: transform .08s ease, filter .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+
+  a { transition: filter .12s ease; }
+  a:hover { filter: brightness(1.08); }
+
+  ::-webkit-scrollbar{ height: 10px; width: 10px; }
+  ::-webkit-scrollbar-thumb{
+    background: rgba(255,255,255,.12);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track{
+    background: rgba(255,255,255,.04);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    button{ transition: none !important; }
+    button:active{ transform: none !important; }
+  }
+`;
+
+const stylesVars = {
+  bg0: "#04050a",
+  bg1: "#070a12",
+  text: "rgba(255,255,255,0.92)",
+  muted: "rgba(255,255,255,0.64)",
+  border: "rgba(255,255,255,0.10)",
+  borderStrong: "rgba(255,255,255,0.16)",
+  neonCyan: "#00ffd1",
+  neonPink: "#ff2bd6",
+  neonViolet: "#8b5cf6",
+  neonBlue: "#22d3ee",
+  ok: "#22c55e",
+  danger: "#ff3b3b",
+  warn: "#f59e0b",
+};
+
+/* ============================
+   APP
+============================ */
+
 export default function App() {
   const [tab, setTab] = useState<TabKey>("workout");
 
@@ -194,7 +274,7 @@ export default function App() {
   const [tplName, setTplName] = useState("");
   const [tplFromCurrentName, setTplFromCurrentName] = useState("");
 
-  // ✅ NEW: lessons state
+  // lessons state
   const [lessons, setLessons] = useState<LessonEntry[]>([]);
   const [lessonsLoading, setLessonsLoading] = useState(false);
   const [lessonDate, setLessonDate] = useState(todayISO());
@@ -205,7 +285,7 @@ export default function App() {
   const [lessonLinks, setLessonLinks] = useState(""); // multiline
   const [lessonSaving, setLessonSaving] = useState(false);
 
-  // ✅ NEW: books state
+  // books state
   const [books, setBooks] = useState<Book[]>([]);
   const [booksLoading, setBooksLoading] = useState(false);
   const [bookTitle, setBookTitle] = useState("");
@@ -446,7 +526,7 @@ export default function App() {
     };
   }, [authStatus, date, tgInitData]);
 
-  // ✅ load lessons when tab opened
+  // load lessons when tab opened
   useEffect(() => {
     if (authStatus !== "ok") return;
     if (tab !== "lessons") return;
@@ -470,7 +550,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, authStatus]);
 
-  // ✅ load books when tab opened
+  // load books when tab opened
   useEffect(() => {
     if (authStatus !== "ok") return;
     if (tab !== "books") return;
@@ -496,7 +576,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, authStatus]);
 
-  // ✅ load reading logs when active book changes
+  // load reading logs when active book changes
   useEffect(() => {
     if (authStatus !== "ok") return;
     if (tab !== "books") return;
@@ -587,7 +667,9 @@ export default function App() {
   }
 
   function removeSet(exId: string, setId: string) {
-    setExercises((prev) => prev.map((e) => (e.id !== exId ? e : { ...e, sets: e.sets.filter((s) => s.id !== setId) })));
+    setExercises((prev) =>
+      prev.map((e) => (e.id !== exId ? e : { ...e, sets: e.sets.filter((s) => s.id !== setId) }))
+    );
     haptic("warning");
   }
 
@@ -709,7 +791,8 @@ export default function App() {
         } catch {}
       };
     } catch {}
-  }, [tg, savingWorkout, date, title, notes, exercises]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tg, savingWorkout, date, title, notes, exercises]);
 
   // --- UI blocks ---
   const statusLine = useMemo(() => {
@@ -920,25 +1003,63 @@ export default function App() {
   // ---------- render ----------
   return (
     <div style={styles.page}>
+      <style>{NEON_GYM_CSS}</style>
+
       <div style={styles.header}>
-        <div>
-          <div style={styles.h1}>Fitness Mini App v2</div>
-          <div style={styles.sub}>
-            Статус:{" "}
-            <b style={{ color: authStatus === "ok" ? stylesVars.ok : stylesVars.danger }}>{statusLine}</b>
-            <span style={{ marginLeft: 10, opacity: 0.75 }}>initData length: {tgInitData?.length ?? 0}</span>
+        <div style={styles.headerTop}>
+          <div style={{ display: "grid", gap: 2 }}>
+            <div style={styles.h1}>
+              Fitness Mini App{" "}
+              <span style={styles.h1Glow}>
+                NEON
+              </span>
+            </div>
+
+            <div style={styles.sub}>
+              Статус:{" "}
+              <b
+                style={{
+                  color:
+                    authStatus === "ok"
+                      ? stylesVars.ok
+                      : authStatus === "authorizing"
+                      ? stylesVars.neonBlue
+                      : stylesVars.danger,
+                  textShadow:
+                    authStatus === "ok"
+                      ? "0 0 18px rgba(34,197,94,0.20)"
+                      : "0 0 18px rgba(0,255,209,0.14)",
+                }}
+              >
+                {statusLine}
+              </b>
+              <span style={{ marginLeft: 10, opacity: 0.75 }}>
+                initData: {tgInitData?.length ?? 0}
+              </span>
+            </div>
+
+            {tgUser?.id ? (
+              <div style={styles.sub2}>
+                Пользователь:{" "}
+                <b style={{ color: stylesVars.neonCyan }}>@{tgUser.username ?? "no_username"}</b>{" "}
+                <span style={{ opacity: 0.8 }}>(id: {tgUser.id})</span>
+              </div>
+            ) : null}
+
+            {!BACKEND_URL ? (
+              <div style={{ ...styles.badge, borderColor: "rgba(255,59,59,0.35)", background: "rgba(255,59,59,0.10)" }}>
+                Добавь в Vercel env: <b>VITE_BACKEND_URL</b>
+              </div>
+            ) : null}
+
+            {saveMsg ? <div style={styles.toast}>{saveMsg}</div> : null}
           </div>
-          {tgUser?.id ? (
-            <div style={styles.sub2}>
-              Пользователь: <b>@{tgUser.username ?? "no_username"}</b> (id: {tgUser.id})
-            </div>
-          ) : null}
-          {!BACKEND_URL ? (
-            <div style={{ ...styles.badge, background: "#fee2e2", color: "#991b1b" }}>
-              Добавь в Vercel env: <b>VITE_BACKEND_URL</b>
-            </div>
-          ) : null}
-          {saveMsg ? <div style={styles.toast}>{saveMsg}</div> : null}
+
+          <div style={styles.brandChip} title="Neon Gym UI">
+            <div style={styles.brandDot} />
+            <div style={{ fontWeight: 950 }}>GYM</div>
+            <div style={{ opacity: 0.7, fontSize: 12 }}>v2</div>
+          </div>
         </div>
 
         <div style={styles.tabs}>
@@ -978,7 +1099,7 @@ export default function App() {
                   <div style={styles.cardTitle}>Тренировка</div>
                   <div style={styles.muted}>Заполни дату, упражнения и нажми сохранить.</div>
                 </div>
-                <div style={{ display: "flex", gap: 8 }}>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <button
                     style={styles.btnGhost}
                     onClick={async () => {
@@ -1039,8 +1160,8 @@ export default function App() {
                   Применить шаблон →
                 </button>
 
-                <div style={styles.badge}>
-                  Объём: <b>{formatKg(totalVolume)}</b> (кг*повт)
+                <div style={styles.badgeNeon}>
+                  Объём: <b>{formatKg(totalVolume)}</b> <span style={{ opacity: 0.8 }}>(кг×повт)</span>
                 </div>
               </div>
             </div>
@@ -1050,7 +1171,7 @@ export default function App() {
 
               {exercises.length === 0 ? (
                 <div style={styles.empty}>
-                  <div style={{ fontWeight: 900 }}>Пока пусто</div>
+                  <div style={{ fontWeight: 950 }}>Пока пусто</div>
                   <div style={{ opacity: 0.8 }}>Нажми “+ Упражнение” или применяй шаблоны.</div>
                 </div>
               ) : null}
@@ -1062,16 +1183,16 @@ export default function App() {
                   .map((ex, idx) => (
                     <div key={ex.id} style={styles.exercise}>
                       <div style={styles.rowBetween}>
-                        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                        <div style={{ display: "flex", gap: 10, alignItems: "center", minWidth: 0 }}>
                           <div style={styles.exerciseIndex}>{idx + 1}</div>
                           <input
-                            style={{ ...styles.input, width: "min(460px, 70vw)" }}
+                            style={{ ...styles.input, width: "min(520px, 72vw)" }}
                             value={ex.name}
                             onChange={(e) => updateExerciseName(ex.id, e.target.value)}
                           />
                         </div>
 
-                        <div style={{ display: "flex", gap: 6 }}>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                           <button style={styles.btnTiny} onClick={() => moveExercise(ex.id, -1)} title="Вверх">
                             ↑
                           </button>
@@ -1079,7 +1200,7 @@ export default function App() {
                             ↓
                           </button>
                           <button
-                            style={{ ...styles.btnTiny, background: "#fee2e2", color: "#991b1b", borderColor: "#fecaca" }}
+                            style={styles.btnDangerTiny}
                             onClick={() => removeExercise(ex.id)}
                             title="Удалить"
                           >
@@ -1091,8 +1212,8 @@ export default function App() {
                       <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
                         <div style={styles.setHeader}>
                           <div>#</div>
-                          <div>Вес (кг)</div>
-                          <div>Повторы</div>
+                          <div>Вес</div>
+                          <div>Повт</div>
                           <div style={{ opacity: 0.7 }}>RPE</div>
                           <div />
                         </div>
@@ -1106,9 +1227,7 @@ export default function App() {
                               inputMode="decimal"
                               placeholder="0"
                               value={s.weight_kg === "" ? "" : String(s.weight_kg)}
-                              onChange={(e) =>
-                                updateSetField(ex.id, s.id, "weight_kg", normalizeNumberInput(e.target.value))
-                              }
+                              onChange={(e) => updateSetField(ex.id, s.id, "weight_kg", normalizeNumberInput(e.target.value))}
                             />
 
                             <input
@@ -1161,7 +1280,7 @@ export default function App() {
 
               {authError ? (
                 <div style={{ marginTop: 12 }}>
-                  <div style={{ fontWeight: 900, marginBottom: 6, color: stylesVars.danger }}>Ошибка (последняя):</div>
+                  <div style={{ fontWeight: 950, marginBottom: 6, color: stylesVars.danger }}>Ошибка (последняя):</div>
                   <pre style={styles.pre}>{JSON.stringify(authError, null, 2)}</pre>
                 </div>
               ) : null}
@@ -1248,7 +1367,7 @@ export default function App() {
 
               {!lessonsLoading && lessons.length === 0 ? (
                 <div style={styles.empty}>
-                  <div style={{ fontWeight: 900 }}>Пока нет записей</div>
+                  <div style={{ fontWeight: 950 }}>Пока нет записей</div>
                   <div style={{ opacity: 0.8 }}>Добавь первый урок сверху.</div>
                 </div>
               ) : null}
@@ -1258,16 +1377,12 @@ export default function App() {
                   <div key={l.id} style={styles.listItem}>
                     <div style={styles.rowBetween}>
                       <div>
-                        <div style={{ fontWeight: 900 }}>
+                        <div style={{ fontWeight: 950 }}>
                           {prettyDate(l.lesson_date)} • {l.course}
                         </div>
                         {l.topic ? <div style={{ opacity: 0.85, marginTop: 2 }}>{l.topic}</div> : null}
                       </div>
-                      <button
-                        style={{ ...styles.btnTiny, background: "#fee2e2", color: "#991b1b", borderColor: "#fecaca" }}
-                        onClick={() => deleteLesson(l.id)}
-                        title="Удалить"
-                      >
+                      <button style={styles.btnDangerTiny} onClick={() => deleteLesson(l.id)} title="Удалить">
                         ✕
                       </button>
                     </div>
@@ -1361,7 +1476,7 @@ export default function App() {
 
                 {!booksLoading && books.length === 0 ? (
                   <div style={styles.empty}>
-                    <div style={{ fontWeight: 900 }}>Список пуст</div>
+                    <div style={{ fontWeight: 950 }}>Список пуст</div>
                     <div style={{ opacity: 0.8 }}>Добавь книгу сверху.</div>
                   </div>
                 ) : null}
@@ -1377,14 +1492,16 @@ export default function App() {
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                        <div style={{ textAlign: "left" }}>
-                          <div style={{ fontWeight: 900 }}>{b.title}</div>
-                          <div style={{ opacity: 0.75, fontSize: 12 }}>
+                        <div style={{ textAlign: "left", minWidth: 0 }}>
+                          <div style={{ fontWeight: 950, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {b.title}
+                          </div>
+                          <div style={{ opacity: 0.72, fontSize: 12, marginTop: 2 }}>
                             {b.author ? b.author : "—"} • {b.total_pages ? `${b.total_pages} стр.` : "без страниц"}
                           </div>
                         </div>
                         <button
-                          style={{ ...styles.btnTiny, background: "#fee2e2", color: "#991b1b", borderColor: "#fecaca" }}
+                          style={styles.btnDangerTiny}
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
@@ -1412,12 +1529,13 @@ export default function App() {
                 </div>
 
                 {activeBook ? (
-                  <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <div style={{ marginTop: 10, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                     <div style={styles.badge}>
                       Логов: <b>{readingLogs.length}</b>
                     </div>
+
                     {readingProgress?.current != null ? (
-                      <div style={styles.badge}>
+                      <div style={styles.badgeNeon}>
                         Прогресс: <b>{readingProgress.current}</b>
                         {readingProgress.total ? <> / {readingProgress.total}</> : null}
                         {readingProgress.total && readingProgress.pct != null ? <> • {readingProgress.pct}%</> : null}
@@ -1428,7 +1546,7 @@ export default function App() {
                   </div>
                 ) : null}
 
-                <div style={{ marginTop: 12 }}>
+                <div style={{ marginTop: 14 }}>
                   <div style={styles.smallLabel}>Добавить запись</div>
                   <div style={styles.grid4}>
                     <label style={styles.field}>
@@ -1495,14 +1613,14 @@ export default function App() {
                   </div>
                 </div>
 
-                <div style={{ marginTop: 14 }}>
+                <div style={{ marginTop: 16 }}>
                   <div style={styles.cardTitle}>История чтения</div>
 
                   {readingLoading ? <div style={{ opacity: 0.75 }}>Загрузка…</div> : null}
 
                   {!readingLoading && activeBookId && readingLogs.length === 0 ? (
                     <div style={styles.empty}>
-                      <div style={{ fontWeight: 900 }}>Пока нет записей</div>
+                      <div style={{ fontWeight: 950 }}>Пока нет записей</div>
                       <div style={{ opacity: 0.8 }}>Добавь первую запись выше.</div>
                     </div>
                   ) : null}
@@ -1512,7 +1630,7 @@ export default function App() {
                       <div key={l.id} style={styles.listItem}>
                         <div style={styles.rowBetween}>
                           <div>
-                            <div style={{ fontWeight: 900 }}>{prettyDate(l.read_date)}</div>
+                            <div style={{ fontWeight: 950 }}>{prettyDate(l.read_date)}</div>
                             <div style={{ opacity: 0.8, fontSize: 13, marginTop: 2 }}>
                               {typeof l.pages_from === "number" || typeof l.pages_to === "number" ? (
                                 <>
@@ -1532,11 +1650,7 @@ export default function App() {
                               ) : null}
                             </div>
                           </div>
-                          <button
-                            style={{ ...styles.btnTiny, background: "#fee2e2", color: "#991b1b", borderColor: "#fecaca" }}
-                            onClick={() => deleteReading(l.id)}
-                            title="Удалить"
-                          >
+                          <button style={styles.btnDangerTiny} onClick={() => deleteReading(l.id)} title="Удалить">
                             ✕
                           </button>
                         </div>
@@ -1556,7 +1670,7 @@ export default function App() {
 
             {authError ? (
               <div style={styles.card}>
-                <div style={{ fontWeight: 900, marginBottom: 6, color: stylesVars.danger }}>Ошибка (последняя):</div>
+                <div style={{ fontWeight: 950, marginBottom: 6, color: stylesVars.danger }}>Ошибка (последняя):</div>
                 <pre style={styles.pre}>{JSON.stringify(authError, null, 2)}</pre>
               </div>
             ) : null}
@@ -1695,12 +1809,12 @@ export default function App() {
                     <div key={t.id} style={styles.templateCard}>
                       <div style={styles.rowBetween}>
                         <div>
-                          <div style={{ fontWeight: 900 }}>{t.name}</div>
-                          <div style={{ opacity: 0.7, fontSize: 12 }}>
+                          <div style={{ fontWeight: 950 }}>{t.name}</div>
+                          <div style={{ opacity: 0.7, fontSize: 12, marginTop: 2 }}>
                             Упражнений: {t.exercises.length} • {new Date(t.createdAt).toLocaleString()}
                           </div>
                         </div>
-                        <div style={{ display: "flex", gap: 8 }}>
+                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                           <button
                             style={styles.btnPrimary}
                             onClick={async () => {
@@ -1742,15 +1856,15 @@ export default function App() {
                       </div>
 
                       {t.exercises.length ? (
-                        <div style={{ marginTop: 8, display: "grid", gap: 4 }}>
+                        <div style={{ marginTop: 10, display: "grid", gap: 4 }}>
                           {t.exercises.map((ex, i) => (
-                            <div key={i} style={{ opacity: 0.85 }}>
-                              • {ex.name} <span style={{ opacity: 0.6 }}>({(ex.defaultSets ?? []).length || 0} сетов)</span>
+                            <div key={i} style={{ opacity: 0.88 }}>
+                              • {ex.name} <span style={{ opacity: 0.65 }}>({(ex.defaultSets ?? []).length || 0} сетов)</span>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div style={{ opacity: 0.7, marginTop: 6 }}>Пустой шаблон</div>
+                        <div style={{ opacity: 0.7, marginTop: 8 }}>Пустой шаблон</div>
                       )}
                     </div>
                   ))}
@@ -1763,7 +1877,7 @@ export default function App() {
             <div style={styles.cardTitle}>Статистика (по текущему экрану)</div>
             <div style={styles.p}>Пока статистика считается по выбранной дате. Позже добавим графики.</div>
 
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
               <div style={styles.badge}>
                 Дата: <b>{date}</b>
               </div>
@@ -1773,12 +1887,12 @@ export default function App() {
               <div style={styles.badge}>
                 Подходов: <b>{exercises.reduce((a, e) => a + e.sets.length, 0)}</b>
               </div>
-              <div style={styles.badge}>
-                Общий объём: <b>{formatKg(totalVolume)}</b> (кг*повт)
+              <div style={styles.badgeNeon}>
+                Общий объём: <b>{formatKg(totalVolume)}</b> <span style={{ opacity: 0.8 }}>(кг×повт)</span>
               </div>
             </div>
 
-            <div style={{ marginTop: 12, display: "grid", gap: 10 }}>
+            <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
               {exercises.length === 0 ? (
                 <div style={{ opacity: 0.8 }}>Нет данных.</div>
               ) : (
@@ -1787,8 +1901,8 @@ export default function App() {
                   .sort((a, b) => volumeForExercise(b) - volumeForExercise(a))
                   .map((ex) => (
                     <div key={ex.id} style={styles.statRow}>
-                      <div style={{ fontWeight: 900 }}>{ex.name}</div>
-                      <div style={{ opacity: 0.75, fontSize: 12 }}>
+                      <div style={{ fontWeight: 950 }}>{ex.name}</div>
+                      <div style={{ opacity: 0.78, fontSize: 12, marginTop: 2 }}>
                         Сетов: {ex.sets.length} • Объём: <b>{formatKg(volumeForExercise(ex))}</b>
                       </div>
                     </div>
@@ -1856,7 +1970,7 @@ export default function App() {
                 </button>
 
                 <button
-                  style={{ ...styles.btnGhost, background: "#fee2e2", color: "#991b1b", borderColor: "#fecaca" }}
+                  style={styles.btnDanger}
                   onClick={async () => {
                     const ok = await confirmPopup("Сброс", "Удалить шаблоны/историю/черновик на этом устройстве?");
                     if (!ok) return;
@@ -1891,7 +2005,7 @@ export default function App() {
               </pre>
               {authError ? (
                 <>
-                  <div style={{ fontWeight: 900, color: stylesVars.danger, marginTop: 10 }}>Последняя ошибка:</div>
+                  <div style={{ fontWeight: 950, color: stylesVars.danger, marginTop: 12 }}>Последняя ошибка:</div>
                   <pre style={styles.pre}>{JSON.stringify(authError, null, 2)}</pre>
                 </>
               ) : null}
@@ -1901,7 +2015,7 @@ export default function App() {
       </div>
 
       <div style={styles.footer}>
-        <div style={{ opacity: 0.7 }}>
+        <div style={{ opacity: 0.72 }}>
           {tab === "workout" ? "Совет: вводи вес и повторы, добавляй подходы копией — быстрее." : null}
         </div>
       </div>
@@ -1917,245 +2031,375 @@ function Tab({ label, active, onClick }: { label: string; active: boolean; onCli
   );
 }
 
-// ---------- styles ----------
-const stylesVars = {
-  bg: "#f6f7fb",
-  card: "#ffffff",
-  border: "#e5e7eb",
-  text: "#0f172a",
-  muted: "rgba(15,23,42,0.65)",
-  primary: "#111827",
-  ok: "#117a37",
-  danger: "#991b1b",
-};
+/* ============================
+   STYLES (NEON GYM)
+============================ */
 
 const styles: Record<string, React.CSSProperties> = {
   page: {
     fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, Arial",
-    background: `radial-gradient(1200px 600px at 20% -10%, rgba(17,24,39,0.06), transparent 60%),
-                 radial-gradient(900px 500px at 90% 0%, rgba(14,116,144,0.08), transparent 55%),
-                 ${stylesVars.bg}`,
     minHeight: "100vh",
     color: stylesVars.text,
+    background: `
+      radial-gradient(950px 520px at 12% -10%, rgba(255, 43, 214, 0.30), transparent 60%),
+      radial-gradient(900px 520px at 96% 6%, rgba(0, 255, 209, 0.20), transparent 58%),
+      radial-gradient(900px 620px at 45% 118%, rgba(139, 92, 246, 0.18), transparent 62%),
+      linear-gradient(180deg, ${stylesVars.bg0} 0%, ${stylesVars.bg1} 55%, ${stylesVars.bg0} 100%)
+    `,
   },
+
   header: {
     padding: "14px 14px 10px",
-    background: "rgba(255,255,255,0.78)",
-    backdropFilter: "blur(10px)",
+    background: "linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04))",
     borderBottom: `1px solid ${stylesVars.border}`,
     position: "sticky",
     top: 0,
     zIndex: 10,
+    backdropFilter: "blur(16px)",
   },
-  h1: { fontSize: 20, fontWeight: 950, letterSpacing: 0.2 },
-  sub: { marginTop: 4, fontSize: 13, opacity: 0.9 },
-  sub2: { marginTop: 4, fontSize: 12, opacity: 0.75 },
+
+  headerTop: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: 12,
+    flexWrap: "wrap",
+  },
+
+  h1: { fontSize: 20, fontWeight: 990, letterSpacing: 0.2, lineHeight: 1.1 },
+  h1Glow: {
+    marginLeft: 6,
+    padding: "2px 10px",
+    borderRadius: 999,
+    border: `1px solid rgba(0,255,209,0.22)`,
+    background: "linear-gradient(135deg, rgba(0,255,209,0.18), rgba(255,43,214,0.14))",
+    boxShadow: "0 0 28px rgba(0,255,209,0.10), 0 0 28px rgba(255,43,214,0.08)",
+  },
+
+  brandChip: {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 8,
+    padding: "8px 10px",
+    borderRadius: 999,
+    border: `1px solid ${stylesVars.borderStrong}`,
+    background: "rgba(0,0,0,0.20)",
+    boxShadow: "0 18px 55px rgba(0,0,0,0.45)",
+  },
+  brandDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 999,
+    background: `linear-gradient(135deg, ${stylesVars.neonCyan}, ${stylesVars.neonPink})`,
+    boxShadow: "0 0 22px rgba(0,255,209,0.18), 0 0 22px rgba(255,43,214,0.12)",
+  },
+
+  sub: { marginTop: 4, fontSize: 13, opacity: 0.92 },
+  sub2: { marginTop: 4, fontSize: 12, opacity: 0.78 },
   muted: { marginTop: 2, fontSize: 12, color: stylesVars.muted },
+
   tabs: {
     display: "flex",
     gap: 8,
     marginTop: 10,
     overflowX: "auto",
-    paddingBottom: 4,
+    paddingBottom: 6,
   },
+
   tab: {
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(248,250,252,0.9)",
-    padding: "8px 12px",
+    background: "rgba(255,255,255,0.06)",
+    padding: "10px 14px",
     borderRadius: 999,
     fontSize: 13,
     cursor: "pointer",
     whiteSpace: "nowrap",
-    transition: "transform .08s ease, background .12s ease, border-color .12s ease",
+    color: stylesVars.text,
+    boxShadow: "0 10px 22px rgba(0,0,0,0.22)",
   },
+
   tabActive: {
-    background: stylesVars.primary,
-    color: "#fff",
-    borderColor: stylesVars.primary,
+    borderColor: "rgba(0,255,209,0.35)",
+    background: `linear-gradient(135deg, rgba(0,255,209,0.22), rgba(255,43,214,0.18))`,
+    boxShadow:
+      "0 18px 40px rgba(0,255,209,0.12), 0 18px 40px rgba(255,43,214,0.10), inset 0 1px 0 rgba(255,255,255,0.12)",
     transform: "translateY(-1px)",
   },
+
   body: { padding: 14, display: "grid", gap: 12 },
   footer: { padding: 14, paddingBottom: 20 },
+
   card: {
-    background: "rgba(255,255,255,0.92)",
+    background: "linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.05))",
     border: `1px solid ${stylesVars.border}`,
-    borderRadius: 18,
+    borderRadius: 22,
     padding: 14,
-    boxShadow: "0 10px 25px rgba(15,23,42,0.06)",
+    boxShadow: "0 22px 70px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset",
+    backdropFilter: "blur(16px)",
   },
-  cardTitle: { fontSize: 16, fontWeight: 950, marginBottom: 10 },
-  p: { fontSize: 13, opacity: 0.85, lineHeight: 1.45, marginBottom: 10 },
-  rowBetween: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 },
-  grid2: { display: "grid", gap: 10, gridTemplateColumns: "1fr 1fr" },
-  grid3: { display: "grid", gap: 10, gridTemplateColumns: "1fr 1fr 1fr" },
-  grid4: { display: "grid", gap: 10, gridTemplateColumns: "1.2fr 0.8fr 0.8fr 0.8fr" },
-  twoCol: { display: "grid", gap: 12, gridTemplateColumns: "1fr 1.5fr" },
+
+  cardTitle: { fontSize: 16, fontWeight: 990, marginBottom: 10 },
+  p: { fontSize: 13, opacity: 0.88, lineHeight: 1.45, marginBottom: 10 },
+
+  rowBetween: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" },
+
+  grid2: { display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" },
+  grid3: { display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" },
+  grid4: { display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" },
+  twoCol: { display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" },
+
   field: { display: "grid", gap: 6 },
-  label: { fontSize: 12, opacity: 0.75, fontWeight: 800 },
-  smallLabel: { fontSize: 12, opacity: 0.7, fontWeight: 900 },
-  smallText: { fontSize: 13, opacity: 0.9, lineHeight: 1.35 },
-  link: { fontSize: 13, color: "#0e7490", textDecoration: "none", wordBreak: "break-word" as any },
+
+  label: { fontSize: 12, opacity: 0.78, fontWeight: 900 },
+  smallLabel: { fontSize: 12, opacity: 0.74, fontWeight: 950 },
+  smallText: { fontSize: 13, opacity: 0.92, lineHeight: 1.35 },
+
+  link: {
+    fontSize: 13,
+    color: stylesVars.neonCyan,
+    textDecoration: "none",
+    wordBreak: "break-word" as any,
+    textShadow: "0 0 18px rgba(0,255,209,0.18)",
+  },
+
   input: {
     border: `1px solid ${stylesVars.border}`,
-    borderRadius: 12,
-    padding: "10px 12px",
+    borderRadius: 14,
+    padding: "12px 12px",
     fontSize: 14,
     outline: "none",
-    background: "#fff",
-    boxShadow: "0 0 0 rgba(0,0,0,0)",
+    background: "rgba(0,0,0,0.22)",
+    color: stylesVars.text,
+    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.05)",
   },
+
   textarea: {
     border: `1px solid ${stylesVars.border}`,
-    borderRadius: 12,
-    padding: "10px 12px",
+    borderRadius: 14,
+    padding: "12px 12px",
     fontSize: 14,
     outline: "none",
-    minHeight: 80,
+    minHeight: 90,
     resize: "vertical",
-    background: "#fff",
+    background: "rgba(0,0,0,0.22)",
+    color: stylesVars.text,
+    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.05)",
   },
+
   btn: {
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(248,250,252,0.95)",
-    padding: "10px 12px",
-    borderRadius: 12,
+    background: "rgba(255,255,255,0.07)",
+    color: stylesVars.text,
+    padding: "12px 14px",
+    borderRadius: 14,
     cursor: "pointer",
-    fontWeight: 900,
+    fontWeight: 990,
     fontSize: 13,
+    boxShadow: "0 16px 40px rgba(0,0,0,0.35)",
   },
+
   btnGhost: {
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(255,255,255,0.95)",
-    padding: "10px 12px",
-    borderRadius: 12,
+    background: "rgba(255,255,255,0.04)",
+    color: stylesVars.text,
+    padding: "12px 14px",
+    borderRadius: 14,
     cursor: "pointer",
-    fontWeight: 900,
+    fontWeight: 990,
     fontSize: 13,
   },
+
   btnPrimary: {
-    border: `1px solid ${stylesVars.primary}`,
-    background: stylesVars.primary,
+    border: `1px solid rgba(0,255,209,0.28)`,
+    background: `linear-gradient(135deg, rgba(0,255,209,0.22), rgba(255,43,214,0.18))`,
     color: "#fff",
-    padding: "10px 12px",
-    borderRadius: 12,
+    padding: "12px 14px",
+    borderRadius: 14,
     cursor: "pointer",
-    fontWeight: 950,
+    fontWeight: 999,
     fontSize: 13,
+    boxShadow:
+      "0 22px 60px rgba(0,255,209,0.14), 0 22px 60px rgba(255,43,214,0.10), inset 0 1px 0 rgba(255,255,255,0.12)",
+    textShadow: "0 0 18px rgba(0,255,209,0.14)",
   },
+
+  btnDanger: {
+    border: `1px solid rgba(255,59,59,0.30)`,
+    background: "rgba(255,59,59,0.12)",
+    color: "#fff",
+    padding: "12px 14px",
+    borderRadius: 14,
+    cursor: "pointer",
+    fontWeight: 999,
+    fontSize: 13,
+    boxShadow: "0 22px 60px rgba(255,59,59,0.10)",
+  },
+
   btnTiny: {
     border: `1px solid ${stylesVars.border}`,
-    background: "#fff",
-    padding: "8px 10px",
-    borderRadius: 10,
+    background: "rgba(255,255,255,0.06)",
+    color: stylesVars.text,
+    padding: "9px 10px",
+    borderRadius: 12,
     cursor: "pointer",
-    fontWeight: 950,
+    fontWeight: 999,
     fontSize: 12,
   },
+
+  btnDangerTiny: {
+    border: `1px solid rgba(255,59,59,0.30)`,
+    background: "rgba(255,59,59,0.12)",
+    color: "#fff",
+    padding: "9px 10px",
+    borderRadius: 12,
+    cursor: "pointer",
+    fontWeight: 999,
+    fontSize: 12,
+  },
+
   badge: {
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(248,250,252,0.95)",
-    padding: "8px 10px",
+    background: "rgba(255,255,255,0.06)",
+    padding: "8px 12px",
     borderRadius: 999,
     fontSize: 12,
-    fontWeight: 850,
+    fontWeight: 950,
+    color: stylesVars.text,
+    boxShadow: "0 14px 35px rgba(0,0,0,0.35)",
   },
+
+  badgeNeon: {
+    border: `1px solid rgba(0,255,209,0.22)`,
+    background: "linear-gradient(135deg, rgba(0,255,209,0.12), rgba(255,43,214,0.10))",
+    padding: "8px 12px",
+    borderRadius: 999,
+    fontSize: 12,
+    fontWeight: 999,
+    color: stylesVars.text,
+    boxShadow: "0 18px 45px rgba(0,255,209,0.10), 0 18px 45px rgba(255,43,214,0.08)",
+    textShadow: "0 0 18px rgba(0,255,209,0.12)",
+  },
+
   toast: {
-    marginTop: 8,
-    display: "inline-block",
-    padding: "8px 10px",
+    marginTop: 10,
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 8,
+    padding: "10px 12px",
     borderRadius: 999,
-    background: "#ecfeff",
-    border: "1px solid #a5f3fc",
-    color: "#0e7490",
+    background: "rgba(0,255,209,0.10)",
+    border: "1px solid rgba(0,255,209,0.24)",
+    color: stylesVars.text,
     fontSize: 12,
-    fontWeight: 900,
+    fontWeight: 999,
+    boxShadow: "0 18px 45px rgba(0,255,209,0.10)",
   },
+
   pre: {
     whiteSpace: "pre-wrap",
-    background: "#0b1220",
-    color: "#e5e7eb",
-    borderRadius: 12,
+    background: "rgba(0,0,0,0.45)",
+    color: "rgba(255,255,255,0.86)",
+    borderRadius: 14,
     padding: 12,
     fontSize: 12,
     overflowX: "auto",
+    border: `1px solid rgba(255,255,255,0.08)`,
   },
+
   empty: {
-    border: `1px dashed ${stylesVars.border}`,
-    borderRadius: 16,
+    border: `1px dashed rgba(255,255,255,0.14)`,
+    borderRadius: 18,
     padding: 14,
-    background: "rgba(248,250,252,0.7)",
+    background: "rgba(255,255,255,0.04)",
     display: "grid",
     gap: 4,
   },
+
   exercise: {
     border: `1px solid ${stylesVars.border}`,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 12,
-    background: "rgba(255,255,255,0.98)",
+    background: "rgba(0,0,0,0.18)",
+    boxShadow: "0 18px 50px rgba(0,0,0,0.35)",
   },
+
   exerciseIndex: {
-    width: 28,
-    height: 28,
+    width: 30,
+    height: 30,
     borderRadius: 999,
     display: "grid",
     placeItems: "center",
-    background: stylesVars.primary,
-    color: "#fff",
-    fontWeight: 950,
+    background: `linear-gradient(135deg, ${stylesVars.neonCyan}, ${stylesVars.neonPink})`,
+    color: "#05060a",
+    fontWeight: 999,
     fontSize: 12,
+    boxShadow: "0 0 22px rgba(0,255,209,0.18), 0 0 22px rgba(255,43,214,0.12)",
   },
+
   setHeader: {
     display: "grid",
     gridTemplateColumns: "24px 1fr 1fr 1fr 44px",
     gap: 8,
     fontSize: 12,
-    fontWeight: 900,
-    opacity: 0.7,
+    fontWeight: 990,
+    opacity: 0.78,
     padding: "0 2px",
   },
+
   setRow: {
     display: "grid",
     gridTemplateColumns: "24px 1fr 1fr 1fr 44px",
     gap: 8,
     alignItems: "center",
   },
+
   historyItem: {
     textAlign: "left",
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(255,255,255,0.95)",
-    padding: "10px 12px",
-    borderRadius: 14,
+    background: "rgba(255,255,255,0.06)",
+    padding: "12px 12px",
+    borderRadius: 16,
     cursor: "pointer",
-    fontWeight: 950,
+    fontWeight: 999,
+    color: stylesVars.text,
+    boxShadow: "0 16px 44px rgba(0,0,0,0.35)",
   },
+
   templateCard: {
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(255,255,255,0.95)",
-    borderRadius: 16,
+    background: "rgba(255,255,255,0.06)",
+    borderRadius: 18,
     padding: 12,
+    boxShadow: "0 16px 44px rgba(0,0,0,0.35)",
   },
+
   statRow: {
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(255,255,255,0.95)",
-    borderRadius: 14,
-    padding: 12,
-  },
-  listItem: {
-    border: `1px solid ${stylesVars.border}`,
-    background: "rgba(255,255,255,0.95)",
+    background: "rgba(255,255,255,0.06)",
     borderRadius: 16,
     padding: 12,
   },
+
+  listItem: {
+    border: `1px solid ${stylesVars.border}`,
+    background: "rgba(255,255,255,0.06)",
+    borderRadius: 18,
+    padding: 12,
+    boxShadow: "0 16px 44px rgba(0,0,0,0.32)",
+  },
+
   bookItem: {
     textAlign: "left",
     border: `1px solid ${stylesVars.border}`,
-    background: "rgba(255,255,255,0.92)",
+    background: "rgba(255,255,255,0.06)",
     padding: 12,
-    borderRadius: 16,
+    borderRadius: 18,
     cursor: "pointer",
+    color: stylesVars.text,
   },
+
   bookItemActive: {
-    borderColor: "#0ea5e9",
-    boxShadow: "0 0 0 3px rgba(14,165,233,0.12)",
+    borderColor: "rgba(0,255,209,0.35)",
+    boxShadow: "0 0 0 4px rgba(0,255,209,0.12), 0 18px 50px rgba(0,0,0,0.35)",
   },
 };
